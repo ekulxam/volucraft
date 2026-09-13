@@ -124,7 +124,8 @@ public class ShapedAmalgamationRecipeBuilder extends AmalgamationRecipeBuilder {
     }
 
     @Override
-	public void save(final RecipeOutput output, final ResourceKey<Recipe<?>> id) {
+	public void save(final RecipeOutput output, ResourceKey<Recipe<?>> id) {
+        id = this.modifyRecipeId(output, id);
         ShapedAmalgamationRecipePattern pattern = ShapedAmalgamationRecipePattern.of(this.key, this.pattern);
 		ShapedAmalgamationRecipe recipe = new ShapedAmalgamationRecipe(
 			RecipeBuilder.createCraftingCommonInfo(this.showNotification), pattern, this.result

@@ -69,4 +69,8 @@ public abstract class AmalgamationRecipeBuilder implements RecipeBuilder {
     public void save(RecipeOutput output, Identifier id) {
         RecipeBuilder.super.save(output, id.toString());
     }
+
+    protected <T> ResourceKey<T> modifyRecipeId(RecipeOutput output, ResourceKey<T> key) {
+        return ResourceKey.create(key.registryKey(), output.getRecipeIdentifier(key.identifier()));
+    }
 }

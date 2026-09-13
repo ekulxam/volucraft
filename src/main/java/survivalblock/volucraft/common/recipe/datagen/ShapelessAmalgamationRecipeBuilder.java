@@ -102,7 +102,8 @@ public class ShapelessAmalgamationRecipeBuilder extends AmalgamationRecipeBuilde
     }
 
     @Override
-    public void save(final RecipeOutput output, final ResourceKey<Recipe<?>> id) {
+    public void save(RecipeOutput output, ResourceKey<Recipe<?>> id) {
+        id = this.modifyRecipeId(output, id);
         ShapelessAmalgamationRecipe recipe = new ShapelessAmalgamationRecipe(
                 RecipeBuilder.createCraftingCommonInfo(this.showNotification),
                 this.result,
