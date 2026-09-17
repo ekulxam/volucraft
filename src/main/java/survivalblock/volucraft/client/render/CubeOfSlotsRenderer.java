@@ -17,6 +17,10 @@ package survivalblock.volucraft.client.render;
 
 import com.mojang.blaze3d.ProjectionType;
 import com.mojang.blaze3d.platform.Lighting;
+//? if >=26.3 {
+/*import com.mojang.blaze3d.systems.RenderPass;
+import com.mojang.blaze3d.systems.RenderSystem;
+*///?}
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
@@ -40,8 +44,14 @@ import org.joml.Quaternionf;
 import org.joml.Quaternionfc;
 import survivalblock.volucraft.client.compat.config.VolucraftClientConfig;
 import survivalblock.volucraft.common.Volucraft;
+//? if >=26.3
+//import survivalblock.volucraft.mixin.client.PictureInPictureRendererAccessor;
 
 import java.util.List;
+//? if >=26.3 {
+/*import java.util.Optional;
+import java.util.OptionalDouble;
+*///?}
 
 import static net.minecraft.util.LightCoordsUtil.FULL_BRIGHT;
 
@@ -112,7 +122,32 @@ public class CubeOfSlotsRenderer extends PictureInPictureRenderer<CubeOfSlotsRen
         SubmitNodeStorage submitNodeStorage = new SubmitNodeStorage();
 
         final Runnable draw = () -> {
-            //? if >=26.2 {
+            //? if >=26.3 {
+            /*try (FeatureRenderDispatcher.PreparedFrame frame = featureRenderDispatcher.prepareFrame(submitNodeStorage)) {
+                RenderPass renderPass = RenderSystem.getDevice()
+                        .createCommandEncoder()
+                        .createRenderPass(() -> "Item to GUI item atlas", ((PictureInPictureRendererAccessor) this).volucraft$getTextureView(), Optional.empty(), ((PictureInPictureRendererAccessor) this).volucraft$getDepthTextureView(), OptionalDouble.empty());
+
+                try {
+                    RenderSystem.bindDefaultUniforms(renderPass);
+                    FeatureRenderDispatcher.renderAllFeatures(renderPass, frame);
+                } catch (Throwable throwable) {
+                    if (renderPass != null) {
+                        try {
+                            renderPass.close();
+                        } catch (Throwable closeTheDoorOnMyFoot) {
+                            throwable.addSuppressed(closeTheDoorOnMyFoot);
+                        }
+                    }
+
+                    throw throwable;
+                }
+
+                if (renderPass != null) {
+                    renderPass.close();
+                }
+            }
+            *///?} else if >=26.2 {
             featureRenderDispatcher.renderAllFeatures(submitNodeStorage);
             //?} else {
             /*featureRenderDispatcher.renderAllFeatures();
