@@ -17,12 +17,12 @@ package survivalblock.volucraft.client.render;
 
 import com.mojang.blaze3d.ProjectionType;
 import com.mojang.blaze3d.platform.Lighting;
-//? if >=26.3 {
-/*import com.mojang.blaze3d.systems.RenderPass;
+//? if >=26.3
 import com.mojang.blaze3d.systems.RenderSystem;
-*///?}
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+//? if >=26.3
+import com.mojang.renderpearl.api.commands.RenderPass;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry;
@@ -45,16 +45,17 @@ import org.joml.Quaternionfc;
 import survivalblock.volucraft.client.compat.config.VolucraftClientConfig;
 import survivalblock.volucraft.common.Volucraft;
 //? if >=26.3
-//import survivalblock.volucraft.mixin.client.PictureInPictureRendererAccessor;
+import survivalblock.volucraft.mixin.client.PictureInPictureRendererAccessor;
 
 import java.util.List;
 //? if >=26.3 {
-/*import java.util.Optional;
+import java.util.Optional;
 import java.util.OptionalDouble;
-*///?}
+//?}
 
 import static net.minecraft.util.LightCoordsUtil.FULL_BRIGHT;
 
+//~ if >=26.3 'poseStack.mulPose' -> 'poseStack.rotate' {
 @Environment(EnvType.CLIENT)
 public class CubeOfSlotsRenderer extends PictureInPictureRenderer<CubeOfSlotsRenderState> {
     public static final Quaternionfc FLIP = new Quaternionf().rotateZ((float) Math.PI);
@@ -99,7 +100,7 @@ public class CubeOfSlotsRenderer extends PictureInPictureRenderer<CubeOfSlotsRen
         //~ if >=26.2 'getLighting()' -> 'lighting()'
         this.minecraft.gameRenderer.lighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
 
-        poseStack.mulPose(FLIP); // because LivingEntity model(?)
+        poseStack.rotate(FLIP); // because LivingEntity model(?)
         poseStack.translate(0, centerFromScale(renderState.scale()), 0); // translate to center
 
         float anim = renderState.gameCubeAnimationProgress();
@@ -108,7 +109,7 @@ public class CubeOfSlotsRenderer extends PictureInPictureRenderer<CubeOfSlotsRen
             if (anim > BOUNCE_THRESHOLD) {
                 float bounceTime = getBounceTime(anim);
                 float bounceScale = (float) (Math.sin(bounceTime * Math.PI) * 0.3F * (1.0F - bounceTime));
-                poseStack.mulPose(Axis.XN.rotation(bounceScale));
+                poseStack.rotate(Axis.XN.rotation(bounceScale));
             }
             anim *= (1 / BOUNCE_THRESHOLD);
         }
@@ -123,15 +124,16 @@ public class CubeOfSlotsRenderer extends PictureInPictureRenderer<CubeOfSlotsRen
 
         final Runnable draw = () -> {
             //? if >=26.3 {
-            /*try (FeatureRenderDispatcher.PreparedFrame frame = featureRenderDispatcher.prepareFrame(submitNodeStorage)) {
+            try (FeatureRenderDispatcher.PreparedFrame frame = featureRenderDispatcher.prepareFrame(submitNodeStorage)) {
                 RenderPass renderPass = RenderSystem.getDevice()
                         .createCommandEncoder()
-                        .createRenderPass(() -> "Item to GUI item atlas", ((PictureInPictureRendererAccessor) this).volucraft$getTextureView(), Optional.empty(), ((PictureInPictureRendererAccessor) this).volucraft$getDepthTextureView(), OptionalDouble.empty());
+                        .createRenderPass(() -> "Volucraft Whatever", ((PictureInPictureRendererAccessor) this).volucraft$getTextureView(), Optional.empty(), ((PictureInPictureRendererAccessor) this).volucraft$getDepthTextureView(), OptionalDouble.empty());
 
                 try {
                     RenderSystem.bindDefaultUniforms(renderPass);
                     FeatureRenderDispatcher.renderAllFeatures(renderPass, frame);
                 } catch (Throwable throwable) {
+                    //noinspection ConstantValue
                     if (renderPass != null) {
                         try {
                             renderPass.close();
@@ -143,13 +145,14 @@ public class CubeOfSlotsRenderer extends PictureInPictureRenderer<CubeOfSlotsRen
                     throw throwable;
                 }
 
+                //noinspection ConstantValue
                 if (renderPass != null) {
                     renderPass.close();
                 }
             }
-            *///?} else if >=26.2 {
-            featureRenderDispatcher.renderAllFeatures(submitNodeStorage);
-            //?} else {
+            //?} else if >=26.2 {
+            /*featureRenderDispatcher.renderAllFeatures(submitNodeStorage);
+            *///?} else {
             /*featureRenderDispatcher.renderAllFeatures();
             this.bufferSource.endBatch();
             *///?}
@@ -159,7 +162,7 @@ public class CubeOfSlotsRenderer extends PictureInPictureRenderer<CubeOfSlotsRen
             final int color = threeDimensional.color();
             if (CubeModel.isOpaque(color)) {
                 RenderType renderType = CubeModel.renderType(texture, color);
-                submitNodeStorage.submitModel(modelToUse, CubeModel.State.INSTANCE, poseStack, renderType, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, color, null, 0, null);
+                submitModel(submitNodeStorage, modelToUse, poseStack, renderType, color);
             }
             if (selectorIsOpaque) {
                 renderSelector(renderState, poseStack, i, selected, highlightColor, submitNodeStorage, modelToUse);
@@ -176,7 +179,7 @@ public class CubeOfSlotsRenderer extends PictureInPictureRenderer<CubeOfSlotsRen
             final int color = threeDimensional.color();
             if (!CubeModel.isOpaque(color)) {
                 RenderType renderType = CubeModel.renderType(texture, color);
-                submitNodeStorage.submitModel(modelToUse, CubeModel.State.INSTANCE, poseStack, renderType, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, color, null, 0, null);
+                submitModel(submitNodeStorage, modelToUse, poseStack, renderType, color);
             }
         });
 
@@ -186,6 +189,14 @@ public class CubeOfSlotsRenderer extends PictureInPictureRenderer<CubeOfSlotsRen
                 renderSelector(renderState, poseStack, i, selected, highlightColor, submitNodeStorage, modelToUse);
             });
         }
+    }
+
+    private static void submitModel(SubmitNodeStorage storage, CubeModel cubeModel, PoseStack poseStack, RenderType renderType, int color) {
+        //? if >=26.3 {
+        storage.submitModel(cubeModel, CubeModel.State.INSTANCE, poseStack, renderType, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, color, null, 0);
+        //?} else {
+        /*storage.submitModel(cubeModel, CubeModel.State.INSTANCE, poseStack, renderType, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, color, null, 0, null);
+        *///?}
     }
 
     private static void renderSelector(CubeOfSlotsRenderState renderState, PoseStack matrices, int i, int selected, int highlightColor, SubmitNodeStorage submitNodeStorage, CubeModel modelToUse) {
@@ -198,7 +209,7 @@ public class CubeOfSlotsRenderer extends PictureInPictureRenderer<CubeOfSlotsRen
         matrices.translate(0, -CUBE_CENTER_OFFSET, 0); // unpivot point
 
         RenderType highlight = CubeModel.renderType(renderState.highlightTexture(), highlightColor);
-        submitNodeStorage.submitModel(modelToUse, CubeModel.State.INSTANCE, matrices, highlight, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, highlightColor, null, 0, null);
+        submitModel(submitNodeStorage, modelToUse, matrices, highlight, highlightColor);
         matrices.popPose();
     }
 
@@ -221,8 +232,8 @@ public class CubeOfSlotsRenderer extends PictureInPictureRenderer<CubeOfSlotsRen
             CubeOfSlotsRenderState.ItemStackWith3DSlot threeDimensional = items.get(i);
             poseStack.pushPose();
             poseStack.translate(0, CUBE_CENTER_OFFSET, 0); // pivot point
-            poseStack.mulPose(FLIP);
-            poseStack.mulPose(rot); // rotate around pivot point
+            poseStack.rotate(FLIP);
+            poseStack.rotate(rot); // rotate around pivot point
             poseStack.translate(0, -CUBE_CENTER_OFFSET, 0); // unpivot point
             transformByIndex(i, translator);
             action.render(threeDimensional, i);
@@ -325,4 +336,5 @@ public class CubeOfSlotsRenderer extends PictureInPictureRenderer<CubeOfSlotsRen
     public interface ColorComputer {
         int getColor(ItemStack stack, float gameCubeAnimationProgress);
     }
+    //~}
 }
