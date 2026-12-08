@@ -265,7 +265,7 @@ public final class ShapedAmalgamationRecipePattern {
                 }
             }
 
-            if (matchesAfterTransform(ThirdDimensionalStacksContainer.fromArray(this.length, this.width, items))) {
+            if (this.matchesAfterTransform(ThirdDimensionalStacksContainer.fromArray(this.length, this.width, items))) {
                 return true;
             }
         }

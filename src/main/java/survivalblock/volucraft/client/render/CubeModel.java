@@ -15,11 +15,14 @@
  */
 package survivalblock.volucraft.client.render;
 
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.CompareOp;
+//~ if >=26.3 'blaze3d.pipeline' -> 'renderpearl.api.pipeline' {
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+//~}
+//~ if >=26.3 'blaze3d.platform' -> 'renderpearl.api.pipeline'
+import com.mojang.renderpearl.api.pipeline.CompareOp;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
