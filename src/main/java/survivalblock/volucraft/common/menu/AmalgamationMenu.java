@@ -19,6 +19,8 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+//? if >=26.3
+import net.minecraft.util.Prediction;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -204,7 +206,11 @@ public class AmalgamationMenu extends AbstractContainerMenu {
 
         slot.onTake(player, clicked);
         if (slotIndex == RESULT_SLOT_INDEX) {
-            player.drop(stack, false);
+            //? if >=26.3 {
+            player.drop(stack, false, Prediction.PREDICTED);
+            //?} else {
+            /*player.drop(stack, false);
+            *///?}
         }
 
         return clicked;

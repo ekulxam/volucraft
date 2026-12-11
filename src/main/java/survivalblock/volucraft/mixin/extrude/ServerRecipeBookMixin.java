@@ -41,7 +41,8 @@ public class ServerRecipeBookMixin {
 
     @Unique
     private Collection<RecipeHolder<?>> volucraft$addExtrudedRecipes(Collection<RecipeHolder<?>> recipes, ServerPlayer player) {
-        RecipeManager recipeManager = player.level().getServer().getRecipeManager();
+        return recipes;
+        /*RecipeManager recipeManager = player.level().getServer().getRecipeManager();
         var pairs = recipeManager.volucraft$getRecipePairs();
         if (pairs.isEmpty()) {
             return recipes;
@@ -73,6 +74,6 @@ public class ServerRecipeBookMixin {
             });
         }
 
-        return modified;
+        return modified;*/
     }
 }

@@ -13,37 +13,30 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package survivalblock.volucraft.mixin.extrude;
+//? if <26.3 {
+/*package survivalblock.volucraft.mixin.extrude;
 
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonParseException;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
-import net.minecraft.util.StrictJsonParser;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.crafting.*;
-import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import survivalblock.volucraft.common.Volucraft;
 import survivalblock.volucraft.common.init.VolucraftRegistries;
@@ -51,8 +44,6 @@ import survivalblock.volucraft.common.recipe.AmalgamationRecipe;
 import survivalblock.volucraft.common.recipe.extrude.ExtrudedRecipes;
 import survivalblock.volucraft.common.recipe.extrude.ExtrusionFormula;
 
-import java.io.IOException;
-import java.io.Reader;
 import java.util.*;
 
 @Mixin(RecipeManager.class)
@@ -69,8 +60,7 @@ public class RecipeManagerMixin implements ExtrudedRecipes {
         return this.volucraft$recipePairs;
     }
 
-    //? if <26.3 {
-    /*@Shadow
+    @Shadow
     @Final
     private HolderLookup.Provider registries;
 
@@ -152,27 +142,5 @@ public class RecipeManagerMixin implements ExtrudedRecipes {
             this.volucraft$recipePairs.put(crafting, amalgamation);
         }
     }
-    *///?} else {
-    @Inject(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/core/HolderLookup$Provider;lookupOrThrow(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/core/HolderLookup$RegistryLookup;", shift = At.Shift.AFTER))
-    private void buildRecipePairs(HolderLookup.Provider registries, CallbackInfo ci) {
-        this.volucraft$recipePairs.clear();
-        this.volucraft$extruders.clear();
-        SortedMap<Identifier, Identifier> extruders = new TreeMap<>();
-        scanDirectory(a, volucraft$FORMULA_LISTER, registries.createSerializationContext(JsonOps.INSTANCE), Identifier.CODEC, extruders);
-        extruders.forEach((id, extruderId) -> {
-            ExtrusionFormula.Extruder<?, ?> extruder = VolucraftRegistries.EXTRUDER.getValue(extruderId);
-            if (extruder == null) {
-                Volucraft.LOGGER.error("No extruder with id {} for serializer {} was found!", extruderId, id);
-                return;
-            }
-            Identifier serializerId = extruder.translateSerializer(id);
-            RecipeSerializer<?> serializer = BuiltInRegistries.RECIPE_SERIALIZER.getValue(serializerId);
-            if (serializer == null) {
-                Volucraft.LOGGER.error("No recipe serializer with id {} was found!", serializerId);
-                return;
-            }
-            this.volucraft$extruders.put(serializer, extruder);
-        });
-    }
-    //?}
 }
+*///?}

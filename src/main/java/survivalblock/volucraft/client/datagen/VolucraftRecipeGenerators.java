@@ -17,15 +17,21 @@ package survivalblock.volucraft.client.datagen;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
+//? if >=26.3
+import net.minecraft.advancements.Advancement;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
+//? if >=26.3
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+//? if >=26.3
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Blocks;
 import survivalblock.volucraft.common.Volucraft;
 import survivalblock.volucraft.common.init.VolucraftItems;
@@ -43,8 +49,10 @@ public class VolucraftRecipeGenerators {
         }
 
         @Override
-        protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-            return new RecipeProvider(registries, output) {
+        //~ if >=26.3 'RecipeOutput output' -> 'BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements'
+        protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements) {
+            //~ if >=26.3 'registries, output' -> 'recipes, advancements'
+            return new RecipeProvider(recipes, advancements) {
                 @Override
                 public void buildRecipes() {
                     shaped(RecipeCategory.MISC, VolucraftItems.AMALGAMATION_TABLE)
@@ -76,8 +84,10 @@ public class VolucraftRecipeGenerators {
         }
 
         @Override
-        protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-            return new RecipeProvider(registries, output) {
+        //~ if >=26.3 'RecipeOutput output' -> 'BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements'
+        protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements) {
+            //~ if >=26.3 'registries, output' -> 'recipes, advancements'
+            return new RecipeProvider(recipes, advancements) {
                 @Override
                 public void buildRecipes() {
                     HolderGetter<Item> items = ((RecipeProviderAccessor) (Object) this).volucraft$getItems();

@@ -15,7 +15,8 @@
  */
 package survivalblock.volucraft.common.block;
 
-import com.mojang.serialization.MapCodec;
+//? if <26.3
+//import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
@@ -32,13 +33,16 @@ import survivalblock.volucraft.common.init.VolucraftBlocks;
 import survivalblock.volucraft.common.menu.AmalgamationMenu;
 
 public class AmalgamationTableBlock extends Block {
-	public static final MapCodec<AmalgamationTableBlock> CODEC = simpleCodec(AmalgamationTableBlock::new);
+    //? if <26.3
+	//public static final MapCodec<AmalgamationTableBlock> CODEC = simpleCodec(AmalgamationTableBlock::new);
 	public static final Component CONTAINER_TITLE = Component.translatable("container.volucraft.amalgamating");
 
-	@Override
+    //? if <26.3 {
+	/*@Override
 	public MapCodec<? extends AmalgamationTableBlock> codec() {
 		return CODEC;
 	}
+    *///?}
 
 	public AmalgamationTableBlock(final BlockBehaviour.Properties properties) {
 		super(properties);
