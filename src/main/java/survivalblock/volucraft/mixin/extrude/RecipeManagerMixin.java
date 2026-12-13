@@ -13,35 +13,46 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-//? if <26.3 {
-/*package survivalblock.volucraft.mixin.extrude;
+package survivalblock.volucraft.mixin.extrude;
 
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
+//? if <26.3 {
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.mojang.serialization.JsonOps;
+//?}
 import net.minecraft.core.HolderLookup;
+//? if <26.3
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.core.registries.Registries;
+//? if <26.3
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+//? if <26.3 {
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
+//?}
 import net.minecraft.world.item.crafting.*;
+//? if <26.3
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+//? if <26.3
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+//? if <26.3 {
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import survivalblock.volucraft.common.Volucraft;
 import survivalblock.volucraft.common.init.VolucraftRegistries;
 import survivalblock.volucraft.common.recipe.AmalgamationRecipe;
+//?}
 import survivalblock.volucraft.common.recipe.extrude.ExtrudedRecipes;
+//? if <26.3
 import survivalblock.volucraft.common.recipe.extrude.ExtrusionFormula;
 
 import java.util.*;
@@ -50,15 +61,26 @@ import java.util.*;
 public class RecipeManagerMixin implements ExtrudedRecipes {
     @Unique
     private final BiMap<ResourceKey<Recipe<?>>, ResourceKey<Recipe<?>>> volucraft$recipePairs = HashBiMap.create();
-    @Unique
-    private static final FileToIdConverter volucraft$FORMULA_LISTER = FileToIdConverter.json(ExtrusionFormula.DIRECTORY);
-    @Unique
-    private final Map<RecipeSerializer<?>, ExtrusionFormula.Extruder<?, ?>> volucraft$extruders = new HashMap<>();
 
     @Override
     public BiMap<ResourceKey<Recipe<?>>, ResourceKey<Recipe<?>>> volucraft$getRecipePairs() {
         return this.volucraft$recipePairs;
     }
+
+    //? if >=26.3 {
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void grabRecipePairs(HolderLookup.Provider registries, CallbackInfo ci) {
+        if (registries.lookupOrThrow(Registries.RECIPE) instanceof ExtrudedRecipes.RegistryHacking whatAmIDoing) {
+            var perhaps = whatAmIDoing.volucraft$getRecipePairs();
+            if (perhaps != null) {
+                this.volucraft$recipePairs.putAll(perhaps);
+                whatAmIDoing.volucraft$setRecipePairs(null);
+            }
+        }
+    }
+    //?} else {
+    /*@Unique
+    private final Map<RecipeSerializer<?>, ExtrusionFormula.Extruder<?, ?>> volucraft$extruders = new HashMap<>();
 
     @Shadow
     @Final
@@ -69,7 +91,7 @@ public class RecipeManagerMixin implements ExtrudedRecipes {
         this.volucraft$recipePairs.clear();
         this.volucraft$extruders.clear();
         SortedMap<Identifier, Identifier> extruders = new TreeMap<>();
-        SimpleJsonResourceReloadListener.scanDirectory(manager, volucraft$FORMULA_LISTER, this.registries.createSerializationContext(JsonOps.INSTANCE), Identifier.CODEC, extruders);
+        SimpleJsonResourceReloadListener.scanDirectory(manager, ExtrusionFormula.FORMULA_LISTER, this.registries.createSerializationContext(JsonOps.INSTANCE), Identifier.CODEC, extruders);
         extruders.forEach((id, extruderId) -> {
             ExtrusionFormula.Extruder<?, ?> extruder = VolucraftRegistries.EXTRUDER.getValue(extruderId);
             if (extruder == null) {
@@ -142,5 +164,5 @@ public class RecipeManagerMixin implements ExtrudedRecipes {
             this.volucraft$recipePairs.put(crafting, amalgamation);
         }
     }
+    *///?}
 }
-*///?}

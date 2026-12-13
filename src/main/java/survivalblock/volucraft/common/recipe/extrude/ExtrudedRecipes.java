@@ -18,9 +18,29 @@ package survivalblock.volucraft.common.recipe.extrude;
 import com.google.common.collect.BiMap;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.crafting.Recipe;
+//? if >=26.3 {
+import org.jetbrains.annotations.ApiStatus;
+import org.jspecify.annotations.Nullable;
+//?}
 
 public interface ExtrudedRecipes {
     default BiMap<ResourceKey<Recipe<?>>, ResourceKey<Recipe<?>>> volucraft$getRecipePairs() {
         throw new UnsupportedOperationException();
     }
+
+    //? if >=26.3 {
+    @ApiStatus.Internal
+    interface RegistryHacking extends ExtrudedRecipes {
+        @SuppressWarnings("NullableProblems")
+        @Override
+        @Nullable
+        default BiMap<ResourceKey<Recipe<?>>, ResourceKey<Recipe<?>>> volucraft$getRecipePairs() {
+            return ExtrudedRecipes.super.volucraft$getRecipePairs();
+        }
+
+        default void volucraft$setRecipePairs(@Nullable BiMap<ResourceKey<Recipe<?>>, ResourceKey<Recipe<?>>> recipePairs) {
+            throw new UnsupportedOperationException();
+        }
+    }
+    //?}
 }

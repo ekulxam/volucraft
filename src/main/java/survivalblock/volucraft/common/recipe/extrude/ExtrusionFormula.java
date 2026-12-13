@@ -15,6 +15,7 @@
  */
 package survivalblock.volucraft.common.recipe.extrude;
 
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import org.jetbrains.annotations.ApiStatus;
@@ -29,6 +30,7 @@ public final class ExtrusionFormula {
     }
 
     public static final String DIRECTORY = "volucraft_extrusion_formula";
+    public static final FileToIdConverter FORMULA_LISTER = FileToIdConverter.json(DIRECTORY);
 
     @ApiStatus.Internal
     public static void bootstrap() {

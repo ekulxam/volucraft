@@ -11,6 +11,7 @@
     "compat.recipeviewer.RecipeViewMenuMixin",
     "extrude.BuiltinRegistriesMixin",
     "extrude.NormalCraftingRecipeAccessor",
+    "extrude.RecipeManagerMixin",
     "extrude.ServerPlayerMixin",
     "extrude.ServerRecipeBookMixin",
     "extrude.ShapedRecipeAccessor",

@@ -48,8 +48,7 @@ public class ServerPlayerMixin {
 
     @Unique
     private List<ResourceKey<Recipe<?>>> volucraft$mergeAmalPairs(List<ResourceKey<Recipe<?>>> original) {
-        return original;
-        /*RecipeManager recipeManager = this.server.getRecipeManager();
+        RecipeManager recipeManager = this.server.getRecipeManager();
 
         var pairs = recipeManager.volucraft$getRecipePairs();
         if (pairs.isEmpty()) {
@@ -80,6 +79,6 @@ public class ServerPlayerMixin {
         }
 
         modified.addAll(additions);
-        return modified;*/
+        return modified;
     }
 }

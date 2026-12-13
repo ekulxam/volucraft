@@ -1,3 +1,18 @@
+/*
+ * Copyright (c) 2026-present ekulxam
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 //? if >=26.3 {
 package survivalblock.volucraft.mixin.extrude;
 
@@ -21,7 +36,6 @@ import net.minecraft.util.StrictJsonParser;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -40,19 +54,12 @@ import java.util.concurrent.CompletableFuture;
 
 @SuppressWarnings({"UnusedMixin", "unused"})
 @Mixin(ResourceManagerRegistryLoadTask.class)
-public abstract class ResourceManagerRegistryLoadTaskMixin<T> extends RegistryLoadTask<T> implements ExtrudedRecipes {
+public abstract class ResourceManagerRegistryLoadTaskMixin<T> extends RegistryLoadTask<T> {
     @Shadow
     @Final
     private ResourceManager resourceManager;
     @Unique
-    private static final FileToIdConverter volucraft$FORMULA_LISTER = FileToIdConverter.json(ExtrusionFormula.DIRECTORY);
-    @Unique
     private static final RegistrationInfo volucraft$MYSTERY = new RegistrationInfo(Optional.empty(), Lifecycle.experimental());
-    @Unique
-    private final Object volucraft$stop = new Object();
-    @Nullable
-    @Unique
-    private BiMap<ResourceKey<Recipe<?>>, ResourceKey<Recipe<?>>> volucraft$recipePairs = null;
 
     protected ResourceManagerRegistryLoadTaskMixin() {
         super(null, null, null);
@@ -67,7 +74,7 @@ public abstract class ResourceManagerRegistryLoadTaskMixin<T> extends RegistryLo
                 CompletableFuture.supplyAsync(() -> {
                     Map<RecipeSerializer<?>, ExtrusionFormula.Extruder<?, ?>> result = new HashMap<>();
                     SortedMap<Identifier, Identifier> extruders = new TreeMap<>();
-                    volucraft$scanDirectory(this.resourceManager, volucraft$FORMULA_LISTER, ops, Identifier.CODEC, extruders);
+                    volucraft$scanDirectory(this.resourceManager, ExtrusionFormula.FORMULA_LISTER, ops, Identifier.CODEC, extruders);
                     extruders.forEach((id, extruderId) -> {
                         ExtrusionFormula.Extruder<?, ?> extruder = VolucraftRegistries.EXTRUDER.getValue(extruderId);
                         if (extruder == null) {
@@ -116,17 +123,13 @@ public abstract class ResourceManagerRegistryLoadTaskMixin<T> extends RegistryLo
             }
 
             recipes.putAll(additions);
-            synchronized (this.volucraft$stop) {
-                this.volucraft$recipePairs = translated;
+            synchronized (((RegistryLoadTaskAccessor<T>) this).volucraft$getRegistryWriteLock()) {
+                if (((RegistryLoadTaskAccessor<T>) this).volucraft$getRegistry() instanceof ExtrudedRecipes.RegistryHacking whatIsThis) {
+                    whatIsThis.volucraft$setRecipePairs(translated);
+                }
             }
             return recipes;
         }));
-    }
-
-    @Override
-    @Nullable
-    public BiMap<ResourceKey<Recipe<?>>, ResourceKey<Recipe<?>>> volucraft$getRecipePairs() {
-        return this.volucraft$recipePairs;
     }
 
     @Unique

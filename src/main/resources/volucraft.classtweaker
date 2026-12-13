@@ -6,5 +6,4 @@ transitive-accessible class net/minecraft/resources/RegistryLoadTask$PendingRegi
 
 transitive-extend-enum com/mojang/blaze3d/ProjectionType VOLUCRAFT_ORTHOGRAPHIC
 
-#? if <26.3
-#transitive-inject-interface net/minecraft/world/item/crafting/RecipeManager survivalblock/volucraft/common/recipe/extrude/ExtrudedRecipes
+transitive-inject-interface net/minecraft/world/item/crafting/RecipeManager survivalblock/volucraft/common/recipe/extrude/ExtrudedRecipes
