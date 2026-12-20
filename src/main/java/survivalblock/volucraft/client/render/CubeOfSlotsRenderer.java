@@ -23,11 +23,13 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 //? if >=26.3
 import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
@@ -123,8 +125,16 @@ public class CubeOfSlotsRenderer extends PictureInPictureRenderer<CubeOfSlotsRen
         SubmitNodeStorage submitNodeStorage = new SubmitNodeStorage();
 
         final Runnable draw = () -> {
-            //? if >=26.3 {
-            try (FeatureRenderDispatcher.PreparedFrame frame = featureRenderDispatcher.prepareFrame(submitNodeStorage)) {
+            //? if >=26.4 {
+            try (
+                    FeatureRenderDispatcher.PreparedFrame frame = featureRenderDispatcher.prepareFrame(submitNodeStorage);
+                    RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Volucraft Whatever", RenderPassLayouts.COLOR_DEPTH, ((PictureInPictureRendererAccessor) this).volucraft$getTextureView(), ((PictureInPictureRendererAccessor) this).volucraft$getDepthTextureView());
+            ) {
+                RenderSystem.bindDefaultUniforms(renderPass);
+                FeatureRenderDispatcher.renderAllFeatures(renderPass, frame);
+            }
+            //?} else if >=26.3 {
+            /*try (FeatureRenderDispatcher.PreparedFrame frame = featureRenderDispatcher.prepareFrame(submitNodeStorage)) {
                 RenderPass renderPass = RenderSystem.getDevice()
                         .createCommandEncoder()
                         .createRenderPass(() -> "Volucraft Whatever", ((PictureInPictureRendererAccessor) this).volucraft$getTextureView(), Optional.empty(), ((PictureInPictureRendererAccessor) this).volucraft$getDepthTextureView(), OptionalDouble.empty());
@@ -150,7 +160,7 @@ public class CubeOfSlotsRenderer extends PictureInPictureRenderer<CubeOfSlotsRen
                     renderPass.close();
                 }
             }
-            //?} else if >=26.2 {
+            *///?} else if >=26.2 {
             /*featureRenderDispatcher.renderAllFeatures(submitNodeStorage);
             *///?} else {
             /*featureRenderDispatcher.renderAllFeatures();

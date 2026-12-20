@@ -39,7 +39,11 @@ public class AmalgamationResultSlot extends Slot {
 	private int removeCount;
 
 	public AmalgamationResultSlot(final Player player, final AmalgamationContainer craftSlots, final Container container, final int id, final int x, final int y) {
-		super(container, id, x, y);
+        //? if >=26.4 {
+        super(container, id, x, y, Section.RESULT);
+        //?} else {
+		/*super(container, id, x, y);
+        *///?}
 		this.player = player;
 		this.craftSlots = craftSlots;
 	}

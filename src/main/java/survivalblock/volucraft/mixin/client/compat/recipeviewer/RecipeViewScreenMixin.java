@@ -39,6 +39,7 @@ import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import survivalblock.volucraft.client.VolucraftClient;
+import survivalblock.volucraft.client.compat.recipeviewer.AmalgamationClientRecipe;
 import survivalblock.volucraft.client.compat.recipeviewer.ScreenWithCubes;
 import survivalblock.volucraft.client.render.CubeModel;
 import survivalblock.volucraft.client.render.screen.AmalgamationScreen;
@@ -100,7 +101,7 @@ public abstract class RecipeViewScreenMixin extends Screen implements ScreenWith
 
     @ModifyReturnValue(method = "getHoveredSlot", at = @At("RETURN"))
     private Slot noReturning3DSlotOtherwiseRRV(Slot original) {
-        if (original == null || original instanceof AmalgamationClientRecipeType.RecipeSlotShovedIntoACorner) {
+        if (original == null || original instanceof AmalgamationClientRecipe.RecipeSlotShovedIntoACorner) {
             return null;
         }
         return original;

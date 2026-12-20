@@ -21,8 +21,16 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.core.Registry;
+import net.minecraft.core.WritableRegistry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import survivalblock.volucraft.client.compat.config.VolucraftClientConfig;
 import survivalblock.volucraft.client.render.CubeModel;
 import survivalblock.volucraft.client.render.CubeOfSlotsRenderer;
@@ -33,6 +41,8 @@ import survivalblock.volucraft.common.init.VolucraftMenuTypes;
 import survivalblock.volucraft.common.menu.AmalgamationMenu;
 import survivalblock.volucraft.common.networking.CancelMultimatchS2CPayload;
 import survivalblock.volucraft.common.networking.MultimatchS2CPayload;
+
+import java.util.Objects;
 
 public class VolucraftClient implements ClientModInitializer {
     public static final ModelLayerLocation CUBE = new ModelLayerLocation(Volucraft.id("cube"), "main");
@@ -48,7 +58,8 @@ public class VolucraftClient implements ClientModInitializer {
 
         Reflection.initialize(CubeModel.class);
 
-        // compiler got mad at me
+        //? if <=26.4 {
+        /*// compiler got mad at me
         //noinspection RedundantTypeArguments
         MenuScreens.<AmalgamationMenu, AmalgamationScreen>register(
                 VolucraftMenuTypes.AMALGAMATING,
@@ -57,6 +68,21 @@ public class VolucraftClient implements ClientModInitializer {
                                 ? new GameCubeScreen(menu, inventory, title)
                                 : new AmalgamationScreen(menu, inventory, title)
         );
+        *///?} else {
+        //noinspection NullableProblems
+        Registry.register(
+                (WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN,
+                Objects.requireNonNull(BuiltInRegistries.MENU.getKey(VolucraftMenuTypes.AMALGAMATING)),
+                new MenuScreens.ScreenConstructor<AmalgamationMenu, AmalgamationScreen>() {
+                    @Override
+                    public AmalgamationScreen create(AmalgamationMenu menu, Inventory inventory, Component title) {
+                        return inventory.player.getRandom().nextFloat() < 0.1F
+                                        ? new GameCubeScreen(menu, inventory, title)
+                                        : new AmalgamationScreen(menu, inventory, title);
+                    }
+                }
+        );
+        //?}
 
         //~ if >=26.2 'client().screen' -> 'client().gui.screen()' {
         ClientPlayNetworking.registerGlobalReceiver(CancelMultimatchS2CPayload.ID, (_, context) -> {

@@ -16,11 +16,8 @@
 package survivalblock.volucraft.common.compat.recipeviewer;
 
 import cc.cassian.rrv.api.recipe.ReliableClientRecipeType;
-import cc.cassian.rrv.common.recipe.inventory.RecipeSlot;
-import cc.cassian.rrv.common.recipe.inventory.RecipeViewMenu;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 import survivalblock.volucraft.common.Volucraft;
@@ -52,24 +49,6 @@ public class AmalgamationClientRecipeType implements ReliableClientRecipeType {
     }
 
     @Override
-    public int getSlotCount() {
-        return Volucraft.SLOTS + 1;
-    }
-
-    @Override
-    public void placeSlots(RecipeViewMenu.SlotDefinition slotDefinition) {
-        addItemSlot(slotDefinition, 0, this.getDisplayWidth() / 2 - 8, 0);
-        for (int i = 0; i < Volucraft.SLOTS; i++) {
-            addItemSlot(slotDefinition, i + 1, i, 0);
-        }
-    }
-
-    @SuppressWarnings("SameParameterValue")
-    protected void addItemSlot(RecipeViewMenu.SlotDefinition slotDefinition, int slotId, int x, int y) {
-        slotDefinition.addItemSlot(slotId, x, y, RecipeSlotShovedIntoACorner::new);
-    }
-
-    @Override
     public Identifier getId() {
         return ID;
     }
@@ -77,25 +56,5 @@ public class AmalgamationClientRecipeType implements ReliableClientRecipeType {
     @Override
     public ItemStack getIcon() {
         return VolucraftItems.AMALGAMATION_TABLE.getDefaultInstance();
-    }
-
-    /**
-     * @see survivalblock.volucraft.common.menu.AmalgamationMenu.SlotShovedIntoACorner
-     */
-    @SuppressWarnings("InnerClassMayBeStatic")
-    public class RecipeSlotShovedIntoACorner extends RecipeSlot {
-        @SuppressWarnings("unused")
-        public RecipeSlotShovedIntoACorner(Container viewContainer, int index, int x, int y, boolean highlightWithoutContents) {
-            super(viewContainer, index, x, y, highlightWithoutContents);
-        }
-
-        public RecipeSlotShovedIntoACorner(Properties properties) {
-            super(properties);
-        }
-
-        @Override
-        public boolean isHighlightable() {
-            return false;
-        }
     }
 }

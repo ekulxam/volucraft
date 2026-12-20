@@ -1,6 +1,6 @@
 plugins {
     id("dev.kikugie.stonecutter")
-    id("net.fabricmc.fabric-loom") version "1.17-SNAPSHOT" apply false
+    id("net.fabricmc.fabric-loom") version "1.20-SNAPSHOT" apply false
     id("com.modrinth.minotaur") version "2.+" apply false
     kotlin("jvm") version "2.3.0" apply false
     id("com.google.devtools.ksp") version "2.3.0" apply false
@@ -8,7 +8,7 @@ plugins {
     id("com.diffplug.spotless") version "7.0.2"
 }
 
-stonecutter active "26.3-fabric"
+stonecutter active "26.4.1-fabric"
 
 spotless {
     lineEndings = com.diffplug.spotless.LineEnding.UNIX

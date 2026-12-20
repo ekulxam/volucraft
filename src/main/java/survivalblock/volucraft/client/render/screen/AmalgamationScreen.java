@@ -16,13 +16,16 @@
 package survivalblock.volucraft.client.render.screen;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//? if >=26.4
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+//? if <26.4
+//import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -31,7 +34,11 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import org.jetbrains.annotations.Nullable;
-import org.joml.*;
+import org.joml.Matrix4fStack;
+import org.joml.Quaternionf;
+import org.joml.Quaternionfc;
+import org.joml.Vector2f;
+import org.joml.Vector4f;
 import survivalblock.volucraft.client.VolucraftClient;
 import survivalblock.volucraft.client.compat.config.VolucraftClientConfig;
 import survivalblock.volucraft.client.render.CubeModel;
@@ -173,15 +180,24 @@ public class AmalgamationScreen extends AbstractContainerScreen<AmalgamationMenu
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float tickProgress) {
+    //? if >=26.4 {
+    public void extractBackground(final GuiGraphicsExtractor graphics) {
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
+        final float tickProgress = graphics.partialTicks();
+        super.extractBackground(graphics);
+    //?} else {
+    /*public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float tickProgress) {
         super.extractBackground(graphics, mouseX, mouseY, tickProgress);
+    *///?}
 
         this.rot.y = (float) Math.clamp(this.rot.y, -Math.PI / 2, Math.PI / 2); // clamp -90, 90 otherwise the turn direction becomes inverted
         this.rot.x = (float) (this.rot.x % (Math.PI * 2)); // simple mod 360 deg so the numbers don't explode
 
         int xo = this.leftPos;
         int yo = (this.height - this.imageHeight) / 2;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, CRAFTING_TABLE_LOCATION, xo, yo, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 512, 512);
+        //~ if >=26.4 'RenderPipelines.GUI_TEXTURED' -> 'GuiPipeline.TEXTURED'
+        graphics.blit(GuiPipeline.TEXTURED, CRAFTING_TABLE_LOCATION, xo, yo, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 512, 512);
 
         int cubeX0 = xo + SLOTS_X_OFFSET;
         int cubeY0 = yo + SLOTS_Y_OFFSET;
@@ -230,14 +246,22 @@ public class AmalgamationScreen extends AbstractContainerScreen<AmalgamationMenu
     public void showMultimatchButton(boolean value) {
         this.showMultimatchButton = value;
         this.displayMultimatchButton.active = value;
-        this.displayMultimatchButton.visible = value;
+        //? if >=26.4 {
+        this.displayMultimatchButton.setVisible(value);
+        //?} else {
+        /*this.displayMultimatchButton.visible = value;
+        *///?}
     }
 
     public void displayMultimatches(boolean value) {
         this.multimatchList.clearEntries();
         this.displayingMultimatches = value;
         this.multimatchList.active = value;
-        this.multimatchList.visible = value;
+        //? if >=26.4 {
+        this.multimatchList.setVisible(value);
+        //?} else {
+        /*this.multimatchList.visible = value;
+        *///?}
 
         if (value) {
             AmalgamationInput input = this.menu.getInput();

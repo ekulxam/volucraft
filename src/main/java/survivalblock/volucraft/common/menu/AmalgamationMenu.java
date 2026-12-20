@@ -76,7 +76,11 @@ public class AmalgamationMenu extends AbstractContainerMenu {
         this.player = inventory.player;
         this.addResultSlot(this.player, 80, 35);
         for (int i = 0; i < Volucraft.SLOTS; i++) {
-            this.addSlot(new SlotShovedIntoACorner(this.craftSlots, i, i, 0));
+            //? if >=26.4 {
+            this.addSlot(new SlotShovedIntoACorner(this.craftSlots, i, i, 0, Slot.Section.INPUT));
+            //?} else {
+            /*this.addSlot(new SlotShovedIntoACorner(this.craftSlots, i, i, 0));
+            *///?}
         }
         this.addStandardInventorySlots(inventory, 8, 84);
     }
@@ -245,9 +249,15 @@ public class AmalgamationMenu extends AbstractContainerMenu {
 
     @SuppressWarnings("InnerClassMayBeStatic")
     public class SlotShovedIntoACorner extends Slot {
-        public SlotShovedIntoACorner(Container container, int slot, int x, int y) {
+        //? if >=26.4 {
+        public SlotShovedIntoACorner(Container container, int slot, int x, int y, Section section) {
+            super(container, slot, x, y, section);
+        }
+        //?} else {
+        /*public SlotShovedIntoACorner(Container container, int slot, int x, int y) {
             super(container, slot, x, y);
         }
+        *///?}
 
         @Override
         public boolean isHighlightable() {

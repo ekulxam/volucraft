@@ -15,14 +15,24 @@
  */
 package survivalblock.volucraft.client.render;
 
+//? if >=26.4
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 //~ if >=26.3 'blaze3d.pipeline' -> 'renderpearl.api.pipeline' {
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 //~}
+//? if >=26.4 {
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+//?} else if >=26.3 {
+/*import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+*///?} else {
+/*import com.mojang.blaze3d.pipeline.RenderPipeline;
+*///?}
 //~ if >=26.3 'blaze3d.platform' -> 'renderpearl.api.pipeline'
 import com.mojang.renderpearl.api.pipeline.CompareOp;
+//? if >=26.4
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -32,7 +42,11 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 //? if >=26.2
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
+//? if <26.4 {
+/*import net.minecraft.client.renderer.RenderPipelines;
+*///?} else {
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+//?}
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
@@ -77,9 +91,27 @@ public class CubeModel extends Model<CubeModel.State> {
     }
 
     static {
+        //? if >=26.4 {
+        RenderPipeline.Snippet ENTITY_NO_LIGHTMAP_SNIPPET = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+                .withVertexShader("core/entity")
+                .withFragmentShader("core/entity")
+                .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+                .withVertexBinding(0, DefaultVertexFormat.ENTITY)
+                .withPrimitiveTopology(PrimitiveTopology.QUADS)
+                .withDepthStencilState(DepthStencilState.DEFAULT)
+                .buildSnippet();
+        RenderPipeline.Snippet ENTITY_SNIPPET = RenderPipeline.builder(ENTITY_NO_LIGHTMAP_SNIPPET)
+                .withBindGroupLayout(BindGroupLayouts.LIGHTING)
+                .withBindGroupLayout(BindGroupLayouts.SAMPLER2)
+                .buildSnippet();
+        //?}
         Function<Boolean, RenderPipeline> pipelines = opaque ->
-                RenderPipelines.register(
+                //? if <26.4 {
+                /*RenderPipelines.register(
                         RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+                *///?} else {
+                        RenderPipeline.builder(ENTITY_SNIPPET)
+                //?}
                             .withLocation(Volucraft.id("pipeline/cube_" + (opaque ? "opaque" : "translucent")))
                             .withShaderDefine("ALPHA_CUTOUT", 0.1F)
                             .withShaderDefine("PER_FACE_LIGHTING")
@@ -93,12 +125,15 @@ public class CubeModel extends Model<CubeModel.State> {
                             //~ if >=26.2 'LESS_THAN_OR_EQUAL' -> 'GREATER_THAN_OR_EQUAL'
                             .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, opaque))
                             .build()
-                );
+                //? if <26.4
+                //)
+                ;
         CUBE_OPAQUE = pipelines.apply(true);
         CUBE_TRANSLUCENT = pipelines.apply(false);
 
         CUBE = Util.memoize((texture, opaque) -> {
-            RenderSetup state = RenderSetup.builder(opaque ? CUBE_OPAQUE : CUBE_TRANSLUCENT)
+            //~ if >=26.4 'builder(opaque' -> 'builder(_ -> opaque'
+            RenderSetup state = RenderSetup.builder(_ -> opaque ? CUBE_OPAQUE : CUBE_TRANSLUCENT)
                     .withTexture("Sampler0", texture)
                     .useOverlay()
                     .useLightmap()

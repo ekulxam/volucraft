@@ -23,7 +23,11 @@ import net.minecraft.stats.StatFormatter;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+//? if <26.4 {
+/*import net.minecraft.world.level.block.SoundType;
+*///?} else {
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+//?}
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
@@ -45,7 +49,8 @@ public final class VolucraftBlocks {
                     .mapColor(MapColor.WOOD)
                     .instrument(NoteBlockInstrument.BASEDRUM)
                     .strength(10F, 10F)
-                    .sound(SoundType.IRON)
+                    //~ if >=26.4 'SoundType' -> 'BlockSoundSets'
+                    .sound(BlockSoundSets.IRON)
     );
 
     public static final Identifier INTERACT_WITH_AMALGAMATION_TABLE_STAT = Volucraft.makeCustomStat("interact_with_amalgamation_table", StatFormatter.DEFAULT);

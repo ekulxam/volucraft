@@ -15,35 +15,78 @@
  */
 package survivalblock.volucraft.mixin.client;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+//? if <26.4
+//import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import com.llamalad7.mixinextras.sugar.Cancellable;
+//? if <26.4
+//import com.llamalad7.mixinextras.sugar.Cancellable;
 import com.llamalad7.mixinextras.sugar.Local;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+//? if <26.4 {
+/*import net.minecraft.client.gui.GuiGraphicsExtractor;
+*///?} else {
+import net.minecraft.client.gui.components.inventory.SlotGroup;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+//?}
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.Slot;
+//? if <26.4 {
+/*import net.minecraft.world.inventory.Slot;
 import org.jspecify.annotations.Nullable;
+*///?} else {
+import org.objectweb.asm.Opcodes;
+//?}
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Slice;
+//? if <26.4 {
+/*import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+*///?}
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import survivalblock.volucraft.client.render.screen.AmalgamationScreen;
 import survivalblock.volucraft.common.Volucraft;
 
+//? if >=26.4
+import java.util.List;
+
 @Mixin(AbstractContainerScreen.class)
 public class AbstractContainerScreenMixin {
     @Shadow
-    @Nullable
-    protected Slot hoveredSlot;
-
-    @Shadow
     @Final
     protected AbstractContainerMenu menu;
+
+    //? if >=26.4 {
+    @Shadow
+    @Final
+    private List<SlotGroup> slotGroups;
+    @Inject(method = "getHoveredSlot", at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;slotGroups:Ljava/util/List;", shift = At.Shift.BEFORE, opcode = Opcodes.GETFIELD), cancellable = true)
+    private void get3DSlotInstead(CallbackInfoReturnable<SlotWidget> cir, @Local(name = "mouseX") double x, @Local(name = "mouseY") double y) {
+        if (!((AbstractContainerScreen) (Object) this instanceof AmalgamationScreen amal)) {
+            return;
+        }
+        int maybe3D = amal.getHovered3DSlot(x, y, AmalgamationScreen.PICTURE_IN_PICTURE_SCALE, amal.rotation(), null);
+        if (maybe3D >= 0) {
+            cir.setReturnValue(this.slotGroups.stream().map(SlotGroup::children).flatMap(List::stream).filter(slotWidget -> slotWidget.slot() == this.menu.getSlot(maybe3D + 1)).findAny().get());
+        }
+    }
+
+    @ModifyReturnValue(method = "getHoveredSlot", at = @At("RETURN"))
+    private SlotWidget noReturning3DSlotOtherwise(SlotWidget original) {
+        if (!((AbstractContainerScreen) (Object) this instanceof AmalgamationScreen)) {
+            return original;
+        }
+        if (original == null) {
+            return null;
+        }
+        return original.slot().index > 0 && original.slot().index <= Volucraft.SLOTS ? null : original;
+    }
+
+    //?} else {
+    /*@Shadow
+    @Nullable
+    protected Slot hoveredSlot;
 
     @ModifyExpressionValue(method = "extractSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isEmpty()Z"), slice = @Slice(to = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/Slot;isActive()Z")))
     private boolean noRender(boolean original, @Local(argsOnly = true, name = "slot") Slot slot, @Cancellable CallbackInfo ci) {
@@ -90,7 +133,7 @@ public class AbstractContainerScreenMixin {
         return original.index > 0 && original.index <= Volucraft.SLOTS ? null : original;
     }
 
-    /*
+    /^
     @Inject(method = "extractSlot", at = @At(value = "RETURN"))
     private void addIndex(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
         if (slot.isActive()) {
@@ -100,5 +143,6 @@ public class AbstractContainerScreenMixin {
             graphics.text(font, index, slot.x + 8 - (font.width(index) / 2), slot.y + 8 - (font.lineHeight / 2), 0xFFFFFF00);
         }
     }
-     */
+     ^/
+    *///?}
 }

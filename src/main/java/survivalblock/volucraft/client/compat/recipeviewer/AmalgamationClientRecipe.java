@@ -18,12 +18,15 @@ package survivalblock.volucraft.client.compat.recipeviewer;
 import cc.cassian.rrv.api.client.RecipeScreenContext;
 import cc.cassian.rrv.api.recipe.ReliableClientRecipe;
 import cc.cassian.rrv.api.recipe.ReliableClientRecipeType;
+import cc.cassian.rrv.api.recipe.SlotPlacementDefinition;
+import cc.cassian.rrv.common.recipe.inventory.RecipeSlot;
 import cc.cassian.rrv.common.recipe.inventory.RecipeViewMenu;
 import cc.cassian.rrv.common.recipe.inventory.SlotContent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.NonNullList;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -111,11 +114,16 @@ public class AmalgamationClientRecipe implements ReliableClientRecipe {
     }
 
     @Override
-    public void bindSlots(RecipeViewMenu.SlotFillContext slotFillContext) {
-        slotFillContext.bindSlot(0, this.result);
+    public void addSlots(SlotPlacementDefinition definition) {
+        this.addItemSlot(definition, this.getType().getDisplayWidth() / 2 - 8, 0);
         for (int i = 0; i < Volucraft.SLOTS; i++) {
-            slotFillContext.bindSlot(i + 1, this.meAndMy27Slots.get(i));
+            this.addItemSlot(definition, i, 0);
         }
+    }
+
+    @SuppressWarnings("SameParameterValue")
+    protected void addItemSlot(SlotPlacementDefinition slotDefinition, int x, int y) {
+        slotDefinition.addItemSlot(x, y, RecipeSlotShovedIntoACorner::new);
     }
 
     @Override
@@ -180,5 +188,25 @@ public class AmalgamationClientRecipe implements ReliableClientRecipe {
                         graphics.scissorStack.peek()
                 )
         );
+    }
+
+    /**
+     * @see survivalblock.volucraft.common.menu.AmalgamationMenu.SlotShovedIntoACorner
+     */
+    @SuppressWarnings("InnerClassMayBeStatic")
+    public class RecipeSlotShovedIntoACorner extends RecipeSlot {
+        @SuppressWarnings("unused")
+        public RecipeSlotShovedIntoACorner(Container viewContainer, int index, int x, int y, boolean highlightWithoutContents) {
+            super(viewContainer, index, x, y, highlightWithoutContents);
+        }
+
+        public RecipeSlotShovedIntoACorner(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        public boolean isHighlightable() {
+            return false;
+        }
     }
 }

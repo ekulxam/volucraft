@@ -15,16 +15,25 @@
  */
 package survivalblock.volucraft.mixin;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+//? if <26.4
+//import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import survivalblock.volucraft.common.Volucraft;
 
 @Mixin(FabricDataGenerator.class)
 public class FabricDataGeneratorMixin {
-    @ModifyExpressionValue(method = "createBuiltinResourcePack", at = @At(value = "CONSTANT", args = "stringValue=resourcepacks"))
+    //? if <26.4 {
+    /*@ModifyExpressionValue(method = "createBuiltinResourcePack", at = @At(value = "CONSTANT", args = "stringValue=resourcepacks"))
     private String packDataInstead(String original) {
         return Volucraft.datapacking ? "datapacks" : original;
     }
+    *///?} else {
+    @ModifyArg(method = "createBuiltinResourcePack", at = @At(value = "INVOKE", target = "Lnet/fabricmc/fabric/api/datagen/v1/FabricDataGenerator;createBuiltinPack(Lnet/minecraft/resources/Identifier;Ljava/lang/String;)Lnet/fabricmc/fabric/api/datagen/v1/FabricDataGenerator$Pack;"), index = 1)
+    private String packDataInstead(String original) {
+        return Volucraft.datapacking && original.contains("resourcepacks") ? original.replace("resourcepacks", "datapacks") : original;
+    }
+    //?}
 }

@@ -18,10 +18,13 @@ package survivalblock.volucraft.client.render.screen;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//? if >=26.4
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+//? if <26.4
+//import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -84,18 +87,24 @@ public class MultimatchWidget extends AbstractSelectionList<MultimatchWidget.Ass
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+        //? if >=26.4 {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
+        //?} else {
+        /*public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+        *///?}
             int x = this.getX();
             int y = this.getY();
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT, x, y, 18, 18);
+            //~ if >=26.4 'RenderPipelines.GUI_TEXTURED' -> 'GuiPipeline.TEXTURED' {
+            graphics.blitSprite(GuiPipeline.TEXTURED, SLOT, x, y, 18, 18);
             graphics.fakeItem(
                     this.assembled,
                     x + 1,
                     y + 1
             );
             if (hovered) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_BACK_SPRITE, x - 3, y - 3, 24, 24);
+                graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_HIGHLIGHT_BACK_SPRITE, x - 3, y - 3, 24, 24);
             }
+            //~}
         }
 
         @Override

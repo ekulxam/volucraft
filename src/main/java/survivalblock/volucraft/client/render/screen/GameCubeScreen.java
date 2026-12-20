@@ -44,7 +44,7 @@ public class GameCubeScreen extends AmalgamationScreen {
                 return 1.0F;
             }
 
-            return Mth.clamp(anim, 0.0F, 1.0F);
+            return Math.clamp(anim, 0.0F, 1.0F);
         }
 
         return 1.0F;
@@ -56,11 +56,19 @@ public class GameCubeScreen extends AmalgamationScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    //? if >=26.4 {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        //?} else {
+    /*public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    *///?}
         if (!this.getMenu().noCraftStacks()) {
             this.cubing = false;
         }
 
-        super.extractBackground(graphics, mouseX, mouseY, a);
+        //?if >=26.4 {
+        super.extractBackground(graphics);
+        //?} else {
+        /*super.extractBackground(graphics, mouseX, mouseY, a);
+        *///?}
     }
 }
