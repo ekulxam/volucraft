@@ -18,42 +18,42 @@ package survivalblock.volucraft.mixin.extrude;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 //? if <26.3 {
-import com.llamalad7.mixinextras.sugar.Local;
+/*import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.mojang.serialization.JsonOps;
-//?}
+*///?}
 import net.minecraft.core.HolderLookup;
 //? if <26.3
-import net.minecraft.core.registries.BuiltInRegistries;
+//import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 //? if <26.3
-import net.minecraft.resources.Identifier;
+//import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 //? if <26.3 {
-import net.minecraft.server.packs.resources.ResourceManager;
+/*import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
-//?}
+*///?}
 import net.minecraft.world.item.crafting.*;
 //? if <26.3
-import org.spongepowered.asm.mixin.Final;
+//import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 //? if <26.3
-import org.spongepowered.asm.mixin.Shadow;
+//import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //? if <26.3 {
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+/*import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import survivalblock.volucraft.common.Volucraft;
 import survivalblock.volucraft.common.init.VolucraftRegistries;
 import survivalblock.volucraft.common.recipe.AmalgamationRecipe;
-//?}
+*///?}
 import survivalblock.volucraft.common.recipe.extrude.ExtrudedRecipes;
 //? if <26.3
-import survivalblock.volucraft.common.recipe.extrude.ExtrusionFormula;
+//import survivalblock.volucraft.common.recipe.extrude.ExtrusionFormula;
 
 import java.util.*;
 

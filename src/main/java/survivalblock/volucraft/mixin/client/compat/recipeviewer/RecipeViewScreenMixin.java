@@ -116,7 +116,7 @@ public abstract class RecipeViewScreenMixin extends Screen implements ScreenWith
         final Quaternionfc rotation = new Quaternionf().rotateX(rot.y).rotateY(-rot.x);
         int maybe3D = AmalgamationScreen.getHovered3DSlot(x, y, PICTURE_IN_PICTURE_SCALE, rotation, this.leftPos + menu.guiOffsetLeft(), this.topPos + menu.guiOffsetTop(0) + 16, Minecraft.getInstance().getWindow().getGuiScale(), 1, null);
         if (maybe3D >= 0) {
-            cir.setReturnValue(menu.getSlot(maybe3D + 1));
+            cir.setReturnValue(menu.getSlots().get(maybe3D + 1));
         }
     }
 
