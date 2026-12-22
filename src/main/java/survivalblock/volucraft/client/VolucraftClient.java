@@ -21,15 +21,11 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry;
 import net.fabricmc.loader.api.FabricLoader;
-//? if >=26.4
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
+//? if <26.4
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.core.Registry;
-import net.minecraft.core.WritableRegistry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Inventory;
+//? if >=26.4
+import survivalblock.atmosphere.registrar.client.MenuScreenRegistrant;
 import survivalblock.volucraft.client.compat.config.VolucraftClientConfig;
 import survivalblock.volucraft.client.render.CubeModel;
 import survivalblock.volucraft.client.render.CubeOfSlotsRenderer;
@@ -68,18 +64,11 @@ public class VolucraftClient implements ClientModInitializer {
                                 : new AmalgamationScreen(menu, inventory, title)
         );
         *///?} else {
-        //noinspection NullableProblems
-        Registry.register(
-                (WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN,
-                Objects.requireNonNull(BuiltInRegistries.MENU.getKey(VolucraftMenuTypes.AMALGAMATING)),
-                new MenuScreens.ScreenConstructor<AmalgamationMenu, AmalgamationScreen>() {
-                    @Override
-                    public AmalgamationScreen create(AmalgamationMenu menu, Inventory inventory, Component title) {
-                        return inventory.player.getRandom().nextFloat() < 0.1F
-                                        ? new GameCubeScreen(menu, inventory, title)
-                                        : new AmalgamationScreen(menu, inventory, title);
-                    }
-                }
+        new MenuScreenRegistrant(Volucraft.MOD_ID).register(
+                VolucraftMenuTypes.AMALGAMATING,
+                (menu, inventory, title) -> inventory.player.getRandom().nextFloat() < 0.1F
+                        ? new GameCubeScreen(menu, inventory, title)
+                        : new AmalgamationScreen(menu, inventory, title)
         );
         //?}
 
