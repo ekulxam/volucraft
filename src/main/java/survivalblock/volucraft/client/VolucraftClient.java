@@ -64,7 +64,8 @@ public class VolucraftClient implements ClientModInitializer {
                                 : new AmalgamationScreen(menu, inventory, title)
         );
         *///?} else {
-        new MenuScreenRegistrant(Volucraft.MOD_ID).register(
+        //noinspection RedundantTypeArguments
+        new MenuScreenRegistrant(Volucraft.MOD_ID).<AmalgamationMenu, AmalgamationScreen>register(
                 VolucraftMenuTypes.AMALGAMATING,
                 (menu, inventory, title) -> inventory.player.getRandom().nextFloat() < 0.1F
                         ? new GameCubeScreen(menu, inventory, title)
