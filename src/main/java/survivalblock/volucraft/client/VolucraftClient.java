@@ -22,7 +22,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 //? if <26.4
-import net.minecraft.client.gui.screens.MenuScreens;
+//import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 //? if >=26.4
 import survivalblock.atmosphere.registrar.client.MenuScreenRegistrant;

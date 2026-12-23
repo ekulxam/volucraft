@@ -29,9 +29,9 @@ import net.minecraft.client.gui.components.inventory.SlotWidget;
 //?}
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
 //? if <26.4 {
-/*import net.minecraft.world.inventory.Slot;
-import org.jspecify.annotations.Nullable;
+/*import org.jspecify.annotations.Nullable;
 *///?} else {
 import org.objectweb.asm.Opcodes;
 //?}
@@ -78,17 +78,6 @@ public class AbstractContainerScreenMixin {
                     .ifPresentOrElse(cir::setReturnValue, () -> Volucraft.LOGGER.warn("Unable to find SlotWidget with slot index {} in screen {}!", index, amal));
         }
     }
-
-    @ModifyReturnValue(method = "getHoveredSlot", at = @At("RETURN"))
-    private SlotWidget noReturning3DSlotOtherwise(SlotWidget original) {
-        if (!((AbstractContainerScreen) (Object) this instanceof AmalgamationScreen)) {
-            return original;
-        }
-        if (original == null) {
-            return null;
-        }
-        return original.slot().index > 0 && original.slot().index <= Volucraft.SLOTS ? null : original;
-    }
     //?} else {
     /*@Shadow
     @Nullable
@@ -127,19 +116,24 @@ public class AbstractContainerScreenMixin {
             cir.setReturnValue(this.menu.getSlot(maybe3D + 1));
         }
     }
+    *///?}
 
     @ModifyReturnValue(method = "getHoveredSlot", at = @At("RETURN"))
-    private Slot noReturning3DSlotOtherwise(Slot original) {
+    //~ if >=26.4 'Slot ' -> 'SlotWidget '
+    private SlotWidget noReturning3DSlotOtherwise(SlotWidget original) {
         if (!((AbstractContainerScreen) (Object) this instanceof AmalgamationScreen)) {
             return original;
         }
         if (original == null) {
             return null;
         }
-        return original.index > 0 && original.index <= Volucraft.SLOTS ? null : original;
+        //? if >=26.4
+        Slot slot = original.slot();
+        //~ if >=26.4 'original.index' -> 'slot.index'
+        return slot.index > 0 && slot.index <= Volucraft.SLOTS ? null : original;
     }
 
-    /^
+    /*
     @Inject(method = "extractSlot", at = @At(value = "RETURN"))
     private void addIndex(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
         if (slot.isActive()) {
@@ -149,6 +143,5 @@ public class AbstractContainerScreenMixin {
             graphics.text(font, index, slot.x + 8 - (font.width(index) / 2), slot.y + 8 - (font.lineHeight / 2), 0xFFFFFF00);
         }
     }
-     ^/
-    *///?}
+    */
 }
