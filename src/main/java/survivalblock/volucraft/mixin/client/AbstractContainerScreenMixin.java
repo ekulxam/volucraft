@@ -61,6 +61,7 @@ public class AbstractContainerScreenMixin {
     @Shadow
     @Final
     private List<SlotGroup> slotGroups;
+
     @Inject(method = "getHoveredSlot", at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;slotGroups:Ljava/util/List;", shift = At.Shift.BEFORE, opcode = Opcodes.GETFIELD), cancellable = true)
     private void get3DSlotInstead(CallbackInfoReturnable<SlotWidget> cir, @Local(name = "mouseX") double x, @Local(name = "mouseY") double y) {
         if (!((AbstractContainerScreen) (Object) this instanceof AmalgamationScreen amal)) {
@@ -68,7 +69,13 @@ public class AbstractContainerScreenMixin {
         }
         int maybe3D = amal.getHovered3DSlot(x, y, AmalgamationScreen.PICTURE_IN_PICTURE_SCALE, amal.rotation(), null);
         if (maybe3D >= 0) {
-            cir.setReturnValue(this.slotGroups.stream().map(SlotGroup::children).flatMap(List::stream).filter(slotWidget -> slotWidget.slot() == this.menu.getSlot(maybe3D + 1)).findAny().get());
+            int index = maybe3D + 1;
+            this.slotGroups.stream()
+                    .map(SlotGroup::children)
+                    .flatMap(List::stream)
+                    .filter(slotWidget -> slotWidget.slot() == this.menu.getSlot(index))
+                    .findAny()
+                    .ifPresentOrElse(cir::setReturnValue, () -> Volucraft.LOGGER.warn("Unable to find SlotWidget with slot index {} in screen {}!", index, amal));
         }
     }
 
@@ -82,7 +89,6 @@ public class AbstractContainerScreenMixin {
         }
         return original.slot().index > 0 && original.slot().index <= Volucraft.SLOTS ? null : original;
     }
-
     //?} else {
     /*@Shadow
     @Nullable
