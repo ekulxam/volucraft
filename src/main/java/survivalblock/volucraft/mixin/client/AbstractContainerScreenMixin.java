@@ -48,8 +48,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import survivalblock.volucraft.client.render.screen.AmalgamationScreen;
 import survivalblock.volucraft.common.Volucraft;
 
-//? if >=26.4
+//? if >=26.4 {
 import java.util.List;
+import java.util.stream.Collectors;
+//?}
 
 @Mixin(AbstractContainerScreen.class)
 public class AbstractContainerScreenMixin {
@@ -69,13 +71,31 @@ public class AbstractContainerScreenMixin {
         }
         int maybe3D = amal.getHovered3DSlot(x, y, AmalgamationScreen.PICTURE_IN_PICTURE_SCALE, amal.rotation(), null);
         if (maybe3D >= 0) {
-            int index = maybe3D + 1;
-            this.slotGroups.stream()
-                    .map(SlotGroup::children)
-                    .flatMap(List::stream)
-                    .filter(slotWidget -> slotWidget.slot() == this.menu.getSlot(index))
-                    .findAny()
-                    .ifPresentOrElse(cir::setReturnValue, () -> Volucraft.LOGGER.warn("Unable to find SlotWidget with slot index {} in screen {}!", index, amal));
+            Slot target = this.menu.getSlot(maybe3D + 1);
+            for (SlotGroup slotGroup : this.slotGroups) {
+                for (SlotWidget slotWidget : slotGroup.children()) {
+                    if (slotWidget.slot() == target) {
+                        cir.setReturnValue(slotWidget);
+                        return;
+                    }
+                }
+            }
+            Volucraft.LOGGER.warn(
+                    "Unable to find SlotWidget with slot index {} in screen {}! Available indices: {}",
+                    maybe3D + 1,
+                    amal,
+                    this.slotGroups.stream()
+                            .collect(
+                                    Collectors.toMap(
+                                            SlotGroup::getMessage,
+                                            b -> b.children()
+                                                    .stream()
+                                                    .map(SlotWidget::slot)
+                                                    .mapToInt(slot -> slot.index)
+                                                    .toArray()
+                                    )
+                            ).toString()
+            );
         }
     }
     //?} else {
