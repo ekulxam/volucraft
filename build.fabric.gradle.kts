@@ -127,7 +127,7 @@ tasks.register("autoVersionChangelog") {
         val changelog = File("changelog.md")
         val reader = BufferedReader(FileReader(changelog))
         val lines = reader.readLines().toMutableList()
-        val title = "Registrar ${project.property("mod_version")}"
+        val title = "Volucraft ${project.property("mod_version")}"
         lines[0] = title
         changelog.bufferedWriter().use { writer ->
             for (i in 0..<lines.size) {
