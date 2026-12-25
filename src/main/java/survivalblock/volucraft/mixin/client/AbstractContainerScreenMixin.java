@@ -71,7 +71,8 @@ public class AbstractContainerScreenMixin {
         }
         int maybe3D = amal.getHovered3DSlot(x, y, AmalgamationScreen.PICTURE_IN_PICTURE_SCALE, amal.rotation(), null);
         if (maybe3D >= 0) {
-            Slot target = this.menu.getSlot(maybe3D + 1);
+            int index = maybe3D + 1;
+            Slot target = this.menu.getSlot(index);
             for (SlotGroup slotGroup : this.slotGroups) {
                 for (SlotWidget slotWidget : slotGroup.children()) {
                     if (slotWidget.slot() == target) {
@@ -82,7 +83,7 @@ public class AbstractContainerScreenMixin {
             }
             Volucraft.LOGGER.warn(
                     "Unable to find SlotWidget with slot index {} in screen {}! Available indices: {}",
-                    maybe3D + 1,
+                    index,
                     amal,
                     this.slotGroups.stream()
                             .collect(
